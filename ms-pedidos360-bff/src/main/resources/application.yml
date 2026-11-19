@@ -1,0 +1,21 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-pedidos360-bff
+
+orders:
+  service:
+    url: ${ORDERS_SERVICE_URL:http://localhost:8080}
+
+catalog:
+  service:
+    url: ${CATALOG_SERVICE_URL:http://localhost:8081}
+
+notifications:
+  service:
+    url: ${NOTIFICATIONS_SERVICE_URL:http://localhost:8083}
+
+frontend:
+  allowed-origins: ${FRONTEND_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,https://localhost:4200,https://127.0.0.1:4200}

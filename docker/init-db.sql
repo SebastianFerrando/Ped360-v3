@@ -1,0 +1,2 @@
+CREATE DATABASE pedidosdb;
+CREATE DATABASE catalogodb;
