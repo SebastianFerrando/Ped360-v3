@@ -45,6 +45,18 @@ public class PedidoMessageProducer {
                 mensaje(pedido, "Prueba de envío a DLQ", true));
     }
 
+    /** Publica un mensaje que falla a propósito en la cola indicada (demo de DLQ). */
+    public void publicarMensajePrueba(Pedido pedido, String cola) {
+        PedidoMensaje prueba = mensaje(pedido, "Prueba de envío a DLQ", true);
+        switch (cola) {
+            case "cocina" -> publicar(properties.getDirectExchange(),
+                    properties.getRoutingKeys().getCocina(), prueba);
+            case "facturacion" -> publicar(properties.getDirectExchange(),
+                    properties.getRoutingKeys().getFactura(), prueba);
+            default -> publicarMensajePrueba(pedido);
+        }
+    }
+
     private PedidoMensaje mensaje(Pedido pedido, String detalle, boolean forzarFallo) {
         return PedidoMensaje.builder()
                 .pedidoId(pedido.getId())

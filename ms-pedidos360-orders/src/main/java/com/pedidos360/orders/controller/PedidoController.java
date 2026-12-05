@@ -48,7 +48,12 @@ public class PedidoController {
     @PostMapping("/{id}/simular-error-dlq")
     @PreAuthorize("hasAnyRole('Operador','Admin')")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void simularErrorDlq(@PathVariable Long id) {
-        pedidoService.simularErrorDlq(id);
+    public void simularErrorDlq(@PathVariable Long id,
+                                @RequestParam(defaultValue = "notificaciones") String cola) {
+        if ("notificaciones".equals(cola)) {
+            pedidoService.simularErrorDlq(id);
+        } else {
+            pedidoService.simularErrorDlq(id, cola);
+        }
     }
 }

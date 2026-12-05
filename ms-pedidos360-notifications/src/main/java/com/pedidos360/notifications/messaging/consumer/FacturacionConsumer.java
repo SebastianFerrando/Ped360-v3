@@ -15,7 +15,11 @@ public class FacturacionConsumer extends AckingPedidoConsumer {
     @RabbitListener(queues = "${pedidos360.rabbit.queues.facturacion-documentos}")
     public void recibir(PedidoMensaje mensaje, Channel channel,
                         @Header(AmqpHeaders.DELIVERY_TAG) long tag) {
-        procesarConAck("facturación", mensaje, channel, tag,
-                () -> log.info("Comando de facturación recibido para el pedido {}", mensaje.getPedidoId()));
+        procesarConAck("facturación", mensaje, channel, tag, () -> {
+            if (mensaje.isForzarFalloParaDlq()) {
+                throw new IllegalStateException("Fallo forzado para probar el envío a la DLQ");
+            }
+            log.info("Comando de facturación recibido para el pedido {}", mensaje.getPedidoId());
+        });
     }
 }

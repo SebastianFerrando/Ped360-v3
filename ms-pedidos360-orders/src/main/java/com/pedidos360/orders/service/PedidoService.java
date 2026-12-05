@@ -130,6 +130,11 @@ public class PedidoService {
         pedidoMessageProducer.publicarMensajePrueba(buscarPorId(id));
     }
 
+    @Transactional(readOnly = true)
+    public void simularErrorDlq(Long id, String cola) {
+        pedidoMessageProducer.publicarMensajePrueba(buscarPorId(id), cola);
+    }
+
     private Pedido buscarPorId(Long id) {
         return pedidoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Pedido no encontrado: id=" + id));

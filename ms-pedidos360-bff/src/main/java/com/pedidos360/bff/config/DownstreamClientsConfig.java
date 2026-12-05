@@ -29,4 +29,11 @@ public class DownstreamClientsConfig {
                                                @Value("${notifications.service.url}") String notificationsUrl) {
         return builder.baseUrl(notificationsUrl).build();
     }
+
+    @Bean
+    @Qualifier("rabbitAdminRestClient")
+    public RestClient rabbitAdminRestClient(RestClient.Builder builder,
+                                             @Value("${rabbit-admin.service.url}") String url) {
+        return builder.baseUrl(url).build();
+    }
 }

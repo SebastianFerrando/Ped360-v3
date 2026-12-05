@@ -19,11 +19,18 @@ import java.util.Set;
 public class ProxyService {
 
     private static final Set<String> CABECERAS_A_NO_REENVIAR = Set.of(
-            "host", "content-length", "connection", "transfer-encoding", "accept-encoding"
+            "host", "content-length", "connection", "transfer-encoding", "accept-encoding",
+            // CORS se resuelve en el BFF: si Origin llega a Orders/Catalog responden 403 en la nube.
+            "origin"
     );
 
     public ResponseEntity<byte[]> reenviar(RestClient cliente, HttpServletRequest request) {
-        String path = request.getRequestURI();
+        return reenviar(cliente, request, "");
+    }
+
+    public ResponseEntity<byte[]> reenviar(RestClient cliente, HttpServletRequest request,
+                                           String prefijoAQuitar) {
+        String path = request.getRequestURI().substring(prefijoAQuitar.length());
         String query = request.getQueryString();
         String uri = path + (query != null && !query.isBlank() ? "?" + query : "");
 

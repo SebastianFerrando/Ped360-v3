@@ -15,7 +15,8 @@ public class AlertaPedidoConsumer {
 
     private final NotificacionTrackerService trackerService;
 
-    @KafkaListener(topics = "${pedidos360.kafka.topic-alertas}", groupId = "${pedidos360.kafka.group-reaccion-alertas}")
+    @KafkaListener(topics = "${pedidos360.kafka.topic-alertas}", groupId = "${pedidos360.kafka.group-reaccion-alertas}",
+            containerFactory = "alertaKafkaListenerContainerFactory")
     public void recibirAlerta(@Payload AlertaPedido alerta) {
         if (alerta == null) {
             throw new IllegalArgumentException("Alerta Kafka nula");

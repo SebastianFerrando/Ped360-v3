@@ -31,7 +31,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0
+          issuer-uri: ${JWT_ISSUER_URI:https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0}
+          audiences: ${JWT_AUDIENCES:17ee25a4-2f2f-44f0-b467-5133a1e81e24,api://17ee25a4-2f2f-44f0-b467-5133a1e81e24}
 
 catalog:
   service:

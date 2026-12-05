@@ -1,0 +1,45 @@
+<div class="page">
+  <h1>Eventos (RabbitMQ y Kafka)</h1>
+
+  <div style="display:flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+    <div class="form-grupo">
+      <label>ID de pedido</label>
+      <input type="number" min="1" [ngModel]="pedidoId()" (ngModelChange)="pedidoId.set($event)">
+    </div>
+    <div class="form-grupo">
+      <label>Cola</label>
+      <select [ngModel]="cola()" (ngModelChange)="cola.set($event)">
+        <option value="notificaciones">Notificaciones</option>
+        <option value="cocina">Cocina</option>
+        <option value="facturacion">Facturación</option>
+      </select>
+    </div>
+    <div class="form-grupo">
+      <button class="btn peligro" (click)="simularError()">Simular fallo (DLQ)</button>
+    </div>
+    <div class="form-grupo">
+      <button class="btn secundario" (click)="cargar()">Actualizar historial</button>
+    </div>
+  </div>
+
+  @if (aviso()) { <div class="aviso">{{ aviso() }}</div> }
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  @if (eventos().length === 0) {
+    <p>No hay eventos registrados todavía.</p>
+  } @else {
+    <table>
+      <thead><tr><th>Fecha</th><th>Pedido</th><th>Tipo</th><th>Detalle</th></tr></thead>
+      <tbody>
+        @for (e of eventos(); track $index) {
+          <tr>
+            <td>{{ e.fecha | date: 'medium' }}</td>
+            <td>#{{ e.pedidoId }}</td>
+            <td>{{ e.tipo }}</td>
+            <td>{{ e.detalle }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

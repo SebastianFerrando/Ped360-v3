@@ -11,6 +11,9 @@
       @if (auth.puedeGestionarPedidos() || auth.esCliente()) {
         <a routerLink="/pedidos/nuevo" routerLinkActive="activo">Nuevo pedido</a>
       }
+      @if (auth.puedeGestionarPedidos()) {
+        <a routerLink="/eventos" routerLinkActive="activo">Eventos</a>
+      }
       @if (auth.esAdmin()) {
         <a routerLink="/catalogo/nuevo" routerLinkActive="activo">Nuevo producto</a>
       }

@@ -3,7 +3,8 @@ WORKDIR /app
 COPY frontend-angular/package.json frontend-angular/package-lock.json ./
 RUN npm ci
 COPY frontend-angular/ .
-RUN npm run build -- --configuration local
+ARG NG_CONFIG=local
+RUN npm run build -- --configuration "$NG_CONFIG"
 
 FROM nginx:alpine
 COPY frontend-angular/nginx.conf /etc/nginx/conf.d/default.conf

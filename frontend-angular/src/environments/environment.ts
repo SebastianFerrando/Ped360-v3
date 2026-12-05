@@ -1,11 +1,14 @@
+// Producción: el frontend y la API salen por la misma URL de API Gateway.
+const origen = globalThis.location?.origin ?? '';
+
 export const environment = {
   production: true,
-  ordersApiUrl: 'https://o2d0br883c.execute-api.us-east-1.amazonaws.com/orders-api/api',
-  catalogApiUrl: 'https://o2d0br883c.execute-api.us-east-1.amazonaws.com/catalog-api/api',
+  ordersApiUrl: `${origen}/api`,
+  catalogApiUrl: `${origen}/api`,
   azure: {
     clientId: 'd383250f-c257-4aa9-8203-f395b0ea0ab2',
     tenantId: '76d549dd-1b81-4a0d-97d5-09040b6180c4',
-    redirectUri: 'http://localhost:4200',
+    redirectUri: origen,
     scope: 'api://17ee25a4-2f2f-44f0-b467-5133a1e81e24/access_as_user'
   }
 };

@@ -48,6 +48,11 @@ export const routes: Routes = [
       import('./pages/producto-form/producto-form').then((m) => m.ProductoFormComponent)
   },
   {
+    path: 'eventos',
+    canActivate: [MsalGuard, roleGuard(['Operador', 'Admin'])],
+    loadComponent: () => import('./pages/eventos/eventos').then((m) => m.EventosComponent)
+  },
+  {
     path: '**',
     redirectTo: ''
   }

@@ -20,7 +20,8 @@ Microsoft Entra ID y RabbitMQ.
 | Kafka UI | 8090 | Administración visual de Kafka |
 
 Orders y Catalog necesitan `ENTRA_TENANT_ID` válido para autenticar peticiones.
-No se almacenan claves ni identificadores reales en el repositorio.
+No se almacenan claves en el repositorio. Los identificadores de tenant y
+aplicación de Entra son públicos y aparecen como valores por defecto.
 
 ## RabbitMQ
 
@@ -44,7 +45,7 @@ Las colas clásicas se replican mediante `ha-mode=all` y
 `ha-sync-mode=automatic`; la política de retención incluye también HA porque
 RabbitMQ aplica una sola política coincidente por cola. La retención limita las
 DLQ a 10 000 mensajes y siete días, con `overflow=drop-head`. Ejecuta
-`.\scripts\ep4\Aplicar-PoliticasRabbit.ps1` después de iniciar rabbit-admin.
+`bash scripts/ep4/aplicar-politicas.sh` después de iniciar rabbit-admin.
 
 Orders publica cada cambio una sola vez: al crear (`pedido.notificacion.creado`),
 al aceptar envía un comando a cocina, otro a facturación y una notificación de
@@ -102,8 +103,9 @@ docker compose ps
 ```
 
 El frontend servido por Docker se compila con la configuración `local` y llama
-al BFF en `http://localhost:8082/api`. La compilación normal de producción de
-Angular conserva sus URLs de AWS.
+al BFF en `http://localhost:8082/api`. La compilación de producción usa la
+misma URL desde la que se sirve la página (API Gateway) más `/api`.
+Despliegue en AWS: [docs/DESPLIEGUE_AWS.md](docs/DESPLIEGUE_AWS.md).
 
 Compose inicia las dependencias antes que Catalog, Orders, Notifications, BFF,
 Rabbit-admin y Frontend.
@@ -156,17 +158,16 @@ el error incluso con el consumer de DLQ desactivado.
 
 Para poblar Ready, Unacked y las DLQ, configura `CONSUMER_DELAY_MS` y
 `DLQ_CONSUMER_ENABLED` antes de iniciar Notifications y ejecuta
-`.\scripts\ep4\Publicar-MensajesDemo.ps1 -Count 15`. El script solicita usuario y
-contraseña RabbitMQ de forma oculta.
+`bash scripts/ep4/publicar-mensajes-demo.sh 15`. El script toma las credenciales de `.env`.
 
 Las políticas de retención se gestionan también con Rabbit-admin:
 `GET /policies`, `POST /policies` y `DELETE /policies/{name}`. La definición
 acepta TTL, max-length, overflow drop-head y los parámetros de HA clásicos.
 
-El historial en memoria se consulta por el BFF:
+El historial en memoria se consulta por el BFF (requiere token con rol Operador o Admin):
 
 ```powershell
-curl.exe http://localhost:8082/api/notifications/history
+curl.exe http://localhost:8082/api/notifications/history -H "Authorization: Bearer $env:ACCESS_TOKEN"
 ```
 
 El endpoint correspondiente del servicio es
@@ -189,7 +190,8 @@ HTTP de aceptación y DLQ sin desactivar la autorización en producción.
 
 ## Rabbit-admin REST (localhost:8084)
 
-Rabbit-admin no implementa JWT y debe exponerse solo en desarrollo local.
+Rabbit-admin solo escucha en `127.0.0.1`. Desde fuera se usa por el BFF
+(`/api/admin/rabbit/**`) con JWT y rol Admin.
 Los nombres aceptan letras, números, punto, guion y guion bajo; valores inválidos
 responden `400`.
 
@@ -226,3 +228,9 @@ Remove-Item .\admin-request.json
 `AZURE_CLIENT_ID`, `ORDERS_SERVICE_URL`, `CATALOG_SERVICE_URL`,
 `NOTIFICATIONS_SERVICE_URL` y `FRONTEND_ALLOWED_ORIGINS`. Compose usa DNS
 interno para PostgreSQL y RabbitMQ y puertos publicados separados en el host.
+
+## Entrega por separado (Backend / Frontend)
+
+En el repositorio solo de backend no está `frontend-angular`: levanta los servicios sin
+él (`docker compose up -d bff` arranca el BFF y sus dependencias). El frontend
+se levanta con `docker compose -f docker-compose.frontend.yml up -d --build`.

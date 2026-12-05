@@ -20,6 +20,9 @@ public class CocinaConsumer extends AckingPedidoConsumer {
     public void recibir(PedidoMensaje mensaje, Channel channel,
                         @Header(AmqpHeaders.DELIVERY_TAG) long tag) {
         procesarConAck("cocina", mensaje, channel, tag, () -> {
+            if (mensaje.isForzarFalloParaDlq()) {
+                throw new IllegalStateException("Fallo forzado para probar el envío a la DLQ");
+            }
             log.info("Comando de cocina recibido para el pedido {}", mensaje.getPedidoId());
             if (consumerDelayMs > 0) {
                 try {
